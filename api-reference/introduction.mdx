@@ -47,7 +47,7 @@ curl "http://localhost:8000/v1/places?city_code=da-nang&q=hoi%20an&limit=5" \
 
 ## Learn more
 
-<CardGroup cols={2}>
+<Columns cols={2}>
   <Card title="Authentication" icon="key" href="/api-reference/authentication">
     Clerk bearer tokens, guests and the demo user
   </Card>
@@ -60,7 +60,7 @@ curl "http://localhost:8000/v1/places?city_code=da-nang&q=hoi%20an&limit=5" \
   <Card title="Idempotency and revisions" icon="repeat" href="/api-reference/idempotency">
     Safe retries and conflict handling
   </Card>
-</CardGroup>
+</Columns>
 
 <Note>
 Some operations in the contract are planned but not built yet: photo identification (`POST /v1/ai/photo-identifications`) and study timing events (`POST /v1/study/timing-events`). Indicative stay prices answer `404 feature_disabled` unless the feature flag is on.

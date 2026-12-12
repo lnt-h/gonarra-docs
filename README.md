@@ -1,15 +1,30 @@
-# Gonarra documentation
+<p align="center">
+  <img src="images/hero-light.svg" alt="Gonarra" width="720" />
+</p>
 
-Documentation site for **Gonarra**, a bilingual Vietnamese/English AI trip planner and local guide for Đà Nẵng and the Hội An area. Built with [Mintlify](https://mintlify.com).
+<h1 align="center">Gonarra documentation</h1>
 
-## Structure
+<p align="center">
+  Docs for <strong>Gonarra</strong>, a bilingual Vietnamese/English AI trip planner and local guide for Đà Nẵng and the Hội An area.
+</p>
 
-| Path | Content |
-|------|---------|
-| `index.mdx`, `quickstart.mdx`, `app/` | App guide for travellers |
-| `developers/` | Local setup, architecture, pipelines, operations |
-| `api-reference/` | API concepts; endpoint pages are generated from `openapi.yaml` |
-| `docs.json` | Navigation, theme and site settings |
+<p align="center">
+  <img alt="Built with Mintlify" src="https://img.shields.io/badge/built%20with-Mintlify-0B7A75?style=flat-square" />
+  <img alt="API" src="https://img.shields.io/badge/API-v1.0.5-0B3045?style=flat-square" />
+  <img alt="Languages" src="https://img.shields.io/badge/app-Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%C2%B7%20English-F1BE49?style=flat-square" />
+</p>
+
+---
+
+## What's inside
+
+| Tab | Path | For |
+|-----|------|-----|
+| 📱 **App guide** | `index.mdx`, `quickstart.mdx`, `app/` | Travellers: exploring, planning, saving trips, the Guide, account |
+| 🛠️ **Developers** | `developers/` | Local setup, architecture, pipelines, CLI, testing, deployment |
+| 🔌 **API reference** | `api-reference/` | Concepts, plus endpoint pages generated from `openapi.yaml` |
+
+Site settings, navigation and theme live in `docs.json`. Brand styles are in `style.css`.
 
 ## Preview locally
 
@@ -18,19 +33,25 @@ npm i -g mint
 mint dev
 ```
 
-Open `http://localhost:3000`.
+Then open <http://localhost:3000>.
 
-## Check before you push
+## Before you push
 
 ```bash
-mint broken-links
-mint validate
+mint validate       # build and schema check
+mint broken-links   # internal links
 ```
 
 ## Publish
 
-Install the Mintlify GitHub app from the [dashboard](https://dashboard.mintlify.com) and connect this repository. Changes on the default branch deploy automatically.
+1. Sign in to the [Mintlify dashboard](https://dashboard.mintlify.com)
+2. Install the Mintlify GitHub app and connect this repository
+3. Every push to `main` deploys automatically
 
-## Update the API reference
+## Keep the API reference in sync
 
-`api-reference/openapi.yaml` is a copy of `docs/04-design/api/openapi.yaml` from the app repository. Copy it again when the contract changes.
+`api-reference/openapi.yaml` is a copy of `docs/04-design/api/openapi.yaml` from the app repository. Copy it again whenever the contract changes, then run `mint validate`.
+
+## Writing guidelines
+
+See [`AGENTS.md`](AGENTS.md) for terminology, style and content boundaries.

@@ -1,0 +1,19 @@
+/* Gonarra brand touches */
+:root {
+  --gonarra-teal: #0B7A75;
+  --gonarra-ocean: #0B3045;
+  --gonarra-sun: #F1BE49;
+}
+
+/* Tables: tighter, zebra rows */
+#content-area table tbody tr:nth-child(even) {
+  background: rgba(11, 122, 117, 0.04);
+}
+.dark #content-area table tbody tr:nth-child(even) {
+  background: rgba(92, 200, 194, 0.06);
+}
+
+/* Hero on the home page */
+.gonarra-hero img {
+  border-radius: 1rem;
+}

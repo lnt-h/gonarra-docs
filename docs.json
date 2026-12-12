@@ -1,6 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
+  "version": 2,
   "name": "Gonarra Documentation",
   "description": "Gonarra is a bilingual Vietnamese/English AI trip planner and local guide for Đà Nẵng, including the Hội An area.",
   "colors": {
@@ -170,6 +171,35 @@
   "footer": {
     "socials": {
       "github": "https://github.com/lnt-h/gonarra-docs"
+    }
+  },
+  "fonts": {
+    "family": "Be Vietnam Pro",
+    "heading": {
+      "family": "Be Vietnam Pro",
+      "weight": 700
+    }
+  },
+  "appearance": {
+    "default": "system"
+  },
+  "background": {
+    "decoration": "gradient"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": "system"
+  },
+  "api": {
+    "playground": {
+      "display": "interactive"
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python"
+      ]
     }
   }
 }

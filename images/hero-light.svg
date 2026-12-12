@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B7A75"/>
+      <stop offset="1" stop-color="#0B3045"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2">
+    <circle cx="1020" cy="80" r="160"/><circle cx="1020" cy="80" r="240"/><circle cx="1020" cy="80" r="320"/>
+  </g>
+  <path d="M760 300 C 830 220, 900 330, 960 250 S 1080 170, 1120 220" fill="none" stroke="#F1BE49" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <g fill="#FFFFFF"><circle cx="760" cy="300" r="10"/><circle cx="960" cy="250" r="10"/></g>
+  <circle cx="1120" cy="220" r="14" fill="#F1BE49"/>
+  <svg x="80" y="88" width="88" height="112" viewBox="0 0 78.6462 98.8539">
+    <path d="M56.8 37.6846C56.8 49.7499 47.0192 59.5308 34.9539 59.5308C22.8886 59.5308 13.1077 49.7499 13.1077 37.6846C13.1077 25.6193 22.8886 15.8385 34.9539 15.8385C47.0192 15.8385 56.8 25.6193 56.8 37.6846Z" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="15.2923"/>
+    <path d="M55.7077 24.5769V64.4462C55.7077 80.2846 46.4231 91.2077 32.2231 91.2077C21.8462 91.2077 14.2 87.9308 7.6462 81.9231" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="15.2923"/>
+    <circle cx="71.5461" cy="7.1" r="7.1" fill="#F1BE49"/>
+  </svg>
+  <text x="190" y="175" font-family="'Be Vietnam Pro', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#FFFFFF" letter-spacing="-2">Gonarra</text>
+  <text x="84" y="262" font-family="'Be Vietnam Pro', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="#FFFFFF" fill-opacity="0.92">Explore · Plan · Experience Đà Nẵng</text>
+  <text x="84" y="312" font-family="'Be Vietnam Pro', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#FFFFFF" fill-opacity="0.7">AI trip planner and local guide · Tiếng Việt &amp; English</text>
+</svg>

@@ -58,6 +58,6 @@ Results are persisted before the terminal event. If the stream drops, don't repe
 
 If you retry a planning call, send the same `Idempotency-Key` so the server returns the same preview rather than making a second one.
 
-<Tip>
+<Callout icon="lightbulb">
 Browsers' `EventSource` can't send a POST body or headers. The mobile app parses the stream over `fetch` instead (`src/lib/api/sse.ts`).
-</Tip>
+</Callout>
