@@ -1,0 +1,45 @@
+---
+title: "Authentication"
+description: "Authenticate requests with a Clerk session token"
+icon: "key"
+---
+
+## Bearer token
+
+Send a Clerk session JWT on every `/v1` request:
+
+```bash
+curl http://localhost:8000/v1/me \
+  -H "Authorization: Bearer <clerk-session-jwt>"
+```
+
+The API verifies the RS256 signature against Clerk's cached JWKS, plus the issuer, time claims, subject and authorized party. The API is stateless; there is no server-side session.
+
+In the mobile app, `ApiAuthBridge` gets a fresh token from the Clerk session for each request.
+
+## Guest access
+
+The catalog reads accept requests without a token:
+
+- `GET /v1/cities`
+- `GET /v1/categories`
+- `GET /v1/places`
+- `GET /v1/places/{place_id}`
+
+A token that is sent must still be valid, or the request answers `401`.
+
+## Ownership
+
+Your account is always taken from the token's `sub` claim, never from an ID in the request. A private resource owned by another account answers **`404 resource_not_found`**, exactly as if it did not exist.
+
+## Operator endpoints
+
+`/v1/admin/*` requires a subject listed in `GONARRA_CURATOR_CLERK_USER_IDS`. Others get **`403 curator_role_required`**.
+
+## Account deletion in progress
+
+While your account is being deleted, every authenticated route except `POST` and `GET /v1/me/deletion` answers **`409 deletion_in_progress`**.
+
+## Demo shared user
+
+For local demos, with `GONARRA_DEMO_SHARED_USER=true` and `GONARRA_ENVIRONMENT` set to `development`, `test` or `demo`, a request without an `Authorization` header acts as one shared demo account. It is never available in staging or production and never grants the operator role.

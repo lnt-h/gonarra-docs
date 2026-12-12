@@ -1,0 +1,67 @@
+---
+title: "Introduction"
+description: "The Gonarra /v1 REST and streaming API"
+icon: "brackets-curly"
+---
+
+The Gonarra API powers the mobile app: the catalog, trip planning, saved trips, the Guide and account management. It is a JSON REST API under `/v1`, with Server-Sent Events for long-running planning and Guide calls.
+
+## Base URL
+
+```text
+http://localhost:8000
+```
+
+In production, the API is served over HTTPS behind Caddy at the host set in `GONARRA_API_HOST`. All application routes are under `/v1`; `/health` and `/ready` are unversioned.
+
+## Quick example
+
+```bash
+curl "http://localhost:8000/v1/places?city_code=da-nang&q=hoi%20an&limit=5" \
+  -H "Accept-Language: en"
+```
+
+## Conventions
+
+| Convention | Detail |
+|------------|--------|
+| Field names | `snake_case`, matching the database where they overlap |
+| Locale | `Accept-Language: vi` or `en`, or a `locale` query parameter |
+| Request ID | Every response carries `X-Request-ID`. Send your own to correlate logs. |
+| Pagination | `cursor` (opaque) and `limit` (1–50, default 20). Responses return `{ "items": [...], "next_cursor": ... }`. |
+| Strict bodies | Unknown fields are rejected and lengths are bounded |
+| Versioning | Additive changes within `/v1`. Treat unknown enum values as "other". |
+
+## Areas
+
+| Tag | Endpoints |
+|-----|-----------|
+| **operations** | `/health`, `/ready` |
+| **identity** | Account, preferences and deletion |
+| **catalog** | Cities, categories, place search and place cards. Guests may call these. |
+| **trips** | Trips, saved itineraries and stop place cards |
+| **planning** | Plan previews, edits, day regeneration and Save |
+| **guide** | Guide sessions and questions |
+| **stays** | Booking handoff links and indicative stay prices |
+| **admin** | Operator-only takedown and release-gate counts |
+
+## Learn more
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    Clerk bearer tokens, guests and the demo user
+  </Card>
+  <Card title="Errors" icon="circle-exclamation" href="/api-reference/errors">
+    The error envelope and every error code
+  </Card>
+  <Card title="Streaming" icon="wave-pulse" href="/api-reference/streaming">
+    Server-Sent Events for planning and the Guide
+  </Card>
+  <Card title="Idempotency and revisions" icon="repeat" href="/api-reference/idempotency">
+    Safe retries and conflict handling
+  </Card>
+</CardGroup>
+
+<Note>
+Some operations in the contract are planned but not built yet: photo identification (`POST /v1/ai/photo-identifications`) and study timing events (`POST /v1/study/timing-events`). Indicative stay prices answer `404 feature_disabled` unless the feature flag is on.
+</Note>

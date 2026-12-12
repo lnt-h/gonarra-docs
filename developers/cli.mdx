@@ -1,0 +1,51 @@
+---
+title: "CLI commands"
+description: "The Typer CLI for seeding, the catalog pipeline and operations"
+icon: "terminal"
+---
+
+Run every command from `apps/api`:
+
+```bash
+uv run python -m app.cli <command>
+```
+
+In production, run them with the API image:
+
+```bash
+docker compose -f docker-compose.prod.yml run --rm --no-deps api python -m app.cli <command>
+```
+
+## Database
+
+| Command | What it does |
+|---------|--------------|
+| `db-check` | Exits 1 unless the database is at the Alembic head |
+| `seed` | Loads reference data: cities, categories, fact fields |
+| `seed --demo-catalog` | Loads demo places, for local demos only |
+
+## Catalog
+
+| Command | What it does |
+|---------|--------------|
+| `pipeline run` | Runs the full [catalog pipeline](/developers/catalog-pipeline) |
+| `ingest <source>` | Runs one importer: `wikidata`, `wikidata-link`, `wikipedia`, `osm`, `wikivoyage`, `commons`, `sheet` |
+| `publish auto` | Applies the publication gate |
+| `publish summary` | Prints release-gate counts |
+| `publish audit-sample` | Exports a random 10% CSV for accuracy measurement |
+| `closure-rules load` | Syncs calendar rules from YAML |
+
+## Operations
+
+| Command | What it does |
+|---------|--------------|
+| `caches sweep` | Applies retention to provider caches |
+| `routes warm --limit 50` | Pre-computes a Google Routes matrix |
+| `run-deletion-jobs` | Completes or retries pending account deletions |
+
+## Operator API
+
+Two endpoints are reserved for operators listed in `GONARRA_CURATOR_CLERK_USER_IDS`:
+
+- `POST /v1/admin/places/{place_id}/unpublish` removes a place from the catalog immediately. The audit trail stays.
+- `GET /v1/admin/cities/summary` reports the release-gate counts.

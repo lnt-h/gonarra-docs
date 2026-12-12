@@ -1,0 +1,28 @@
+---
+title: "Troubleshooting"
+description: "Fix common problems in the Gonarra app"
+icon: "wrench"
+---
+
+## Common messages
+
+| Message | Cause | What to do |
+|---------|-------|-----------|
+| Could not load places | The app could not reach the server | Check your connection and tap **Try again** |
+| You are offline | No connection | Reconnect. Saved trips still open meanwhile. |
+| Your session ended. Sign in again to continue. | Your sign-in expired | Sign in again |
+| The AI service is busy | Gonarra's AI provider is temporarily unavailable | Wait a moment and try again. Your request is kept. |
+| You have used today's limit | You reached 10 proposals or 40 Guide questions today | Try again tomorrow |
+| This draft expired | Proposals expire 24 hours after they are created | Create the plan again. Saved trips are unchanged. |
+| This draft changed elsewhere | The proposal was edited on another device | Tap **Reload and reapply** |
+| Plan blocked: fix the issues before saving | Plan Health found a blocking problem | Open [Plan Health](/app/plan-health) and use the fix shortcuts |
+| Save not confirmed | The connection dropped while saving | Tap **Retry save**. The trip is only saved once. |
+| The service is briefly unavailable | The server is restarting or under load | Try again in a moment |
+
+## Every message has a code
+
+Error screens show a **Code**, such as `quota_exceeded`. Include it when you report a problem.
+
+## Running Gonarra yourself?
+
+If you run the app from source and see "Not configured" or a red "could not load data" banner, see the [developer troubleshooting guide](/developers/troubleshooting).

@@ -1,0 +1,65 @@
+---
+title: "Developer guide"
+description: "How the Gonarra repository is put together and how to work on it"
+icon: "code"
+---
+
+Gonarra is two deployables in one repository, `lnt-h/fyp_dana`, coupled only through the HTTP `/v1` contract:
+
+| App | Path | Stack |
+|-----|------|-------|
+| **API** | `apps/api` | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Typer, OR-Tools, Agno |
+| **Mobile** | `apps/mobile` | Expo SDK 58, React Native, TypeScript, Expo Router, Clerk, i18next |
+| **Database** | `infra/postgres` | PostgreSQL 16 with PostGIS, pgvector and pg_trgm |
+
+There is no queue and no worker: planning runs inside the request, the catalog pipeline is a CLI, and retention is a CLI sweep.
+
+## Repository map
+
+```text
+fyp_dana/
+├── AGENTS.md                 rules for every coding agent (read first when changing code)
+├── README.md                 run the app day to day, deploy, where the docs are
+├── docker-compose.yml        local development stack: db + api
+├── docker-compose.prod.yml   production stack: migrate, api, caddy, backup
+├── infra/                    Caddyfile, dev.env, postgres image, backup scripts, runbook
+├── apps/
+│   ├── api/                  FastAPI modular monolith
+│   └── mobile/               Expo app
+└── docs/                     requirements, decisions, design, plans, verification
+```
+
+## Start here
+
+<CardGroup cols={2}>
+  <Card title="Local setup" icon="laptop-code" href="/developers/local-setup">
+    Run the database, API and mobile app on your machine
+  </Card>
+  <Card title="Configuration" icon="gear" href="/developers/configuration">
+    Every environment variable for the API and the app
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/developers/architecture">
+    Runtime components, layering and key invariants
+  </Card>
+  <Card title="Planning pipeline" icon="route" href="/developers/planning-pipeline">
+    How a proposal is made, stage by stage
+  </Card>
+  <Card title="Guide retrieval" icon="magnifying-glass" href="/developers/guide-retrieval">
+    Grounded answers with verified citations
+  </Card>
+  <Card title="Catalog pipeline" icon="database" href="/developers/catalog-pipeline">
+    Ingestion from open data and the publication gate
+  </Card>
+</CardGroup>
+
+## Sources of truth
+
+When this site and the repository disagree, the repository wins. The owning documents are:
+
+| Topic | Document |
+|-------|----------|
+| Requirements | `docs/02-requirements/BRD.md`, `docs/03-analysis/PRD.md` |
+| Decisions | `docs/decisions.md` (DEC-*) and `docs/04-design/adr/` (ADR-*) |
+| Architecture | `docs/04-design/architecture/SAD.md`, `docs/PROJECT_GUIDE.md` |
+| API contract | `docs/04-design/api/openapi.yaml` (also rendered in the [API reference](/api-reference/introduction)) |
+| Database | `docs/04-design/data/schema.sql`, `docs/04-design/data/data-model.md` |

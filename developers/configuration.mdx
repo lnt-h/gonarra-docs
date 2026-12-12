@@ -1,0 +1,82 @@
+---
+title: "Configuration"
+description: "Environment variables for the API and the mobile app"
+icon: "gear"
+---
+
+## API
+
+The API reads `GONARRA_*` variables from `apps/api/.env`. With Docker Compose, `infra/dev.env` supplies the committed development defaults and `apps/api/.env` overrides them.
+
+<Warning>
+`GONARRA_ENVIRONMENT` defaults to `production`, which fails safe: demo flags, estimates and DRAFT provider policies are refused, and `/docs` is off. Set `development` locally.
+</Warning>
+
+### Core
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `GONARRA_ENVIRONMENT` | `production` | `development`, `test`, `demo`, `staging` or `production` |
+| `GONARRA_DATABASE_URL` | local Postgres | SQLAlchemy URL. The driver is `psycopg`, not `asyncpg`. |
+| `GONARRA_DEFAULT_CITY_CODE` | `da-nang` | Product scope |
+| `GONARRA_MEDIA_BASE_URL` | local | Prefix for catalog media URLs |
+
+### Identity
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `GONARRA_CLERK_ISSUER` | unset | Clerk issuer. The JWKS URL is derived from it. |
+| `GONARRA_CLERK_JWKS_URL` | derived | Override the JWKS URL |
+| `GONARRA_CLERK_AUDIENCE` | unset | Expected `aud` claim |
+| `GONARRA_CLERK_AUTHORIZED_PARTIES` | unset | Allowed `azp` values |
+| `GONARRA_CLERK_SECRET_KEY` | unset | Clerk Backend API. Used only to delete the Clerk user after an account purge. |
+| `GONARRA_CURATOR_CLERK_USER_IDS` | empty | Operator allow-list for `/v1/admin`. Empty means nobody. |
+| `GONARRA_DEMO_SHARED_USER` | `false` | Serve token-less requests as one shared account. Refused outside development, test and demo. |
+
+### Providers
+
+All keys stay server-side; none enters the mobile bundle.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `GONARRA_GEMINI_API_KEY` | unset | Place selector, grounded writer and embeddings |
+| `GONARRA_GROQ_API_KEY` | unset | Researcher and fallback model |
+| `GONARRA_TAVILY_API_KEY` | unset | Web search for the research agent |
+| `GONARRA_GOOGLE_MAPS_API_KEY` | unset | Google Routes and the Places existence check |
+| `GONARRA_ROUTES_PROVIDER` | `auto` | `auto`, `google`, `estimate` or `none` |
+| `GONARRA_ROUTES_ESTIMATE_ENABLED` | `false` | Straight-line estimates. Refused in staging and production. |
+| `GONARRA_RESEARCH_ENABLED` | `false` | Run the research agent when the candidate pool is thin |
+| `GONARRA_RESEARCH_TIMEOUT_S` | `45` | Hard timeout. Planning continues on timeout. |
+| `GONARRA_STAY_PRICES_ENABLED` | `false` | Indicative stay prices (never stored) |
+| `GONARRA_GUIDE_SESSION_TTL_DAYS` | `30` | Guide session retention |
+
+### Quotas
+
+Every provider call goes through the quota ledger. Over a cap, the request degrades (cheaper model, rule-based selection, no rationale) instead of failing.
+
+| Variable | Default |
+|----------|--------:|
+| `GONARRA_QUOTA_ACCOUNT_PROPOSALS_PER_DAY` | 10 |
+| `GONARRA_QUOTA_ACCOUNT_QUESTIONS_PER_DAY` | 40 |
+| `GONARRA_QUOTA_GEMINI_FLASH_PER_DAY` | 200 |
+| `GONARRA_QUOTA_GEMINI_FLASH_LITE_PER_DAY` | 600 |
+| `GONARRA_QUOTA_GEMINI_EMBED_PER_DAY` | 1000 |
+| `GONARRA_QUOTA_GROQ_PER_DAY` | 800 |
+| `GONARRA_QUOTA_TAVILY_PER_DAY` | 25 |
+| `GONARRA_QUOTA_TAVILY_PER_MONTH` | 700 |
+| `GONARRA_QUOTA_PLACES_PER_DAY` | 150 |
+| `GONARRA_QUOTA_ROUTES_ELEMENTS_PER_DAY` | 300 |
+
+## Mobile
+
+The app reads `apps/mobile/.env.local`. `EXPO_PUBLIC_*` values are inlined at build time: restart Metro after a change.
+
+| Variable | Required | Meaning |
+|----------|:--------:|---------|
+| `EXPO_PUBLIC_API_URL` | Yes | API origin with no trailing `/v1`. Use your LAN IP for a phone. Without it, the app shows a "Not configured" screen. |
+| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | From `npx clerk env pull` |
+| `EXPO_PUBLIC_DEMO_NO_AUTH` | No | Demo mode. Requires `GONARRA_DEMO_SHARED_USER` on the API. |
+
+## Production
+
+Production reads `./.env` at the repository root on the VM, created from `infra/.env.example`. It adds `GONARRA_API_HOST`, `ACME_EMAIL`, `POSTGRES_PASSWORD` and the backup schedule. See [Deployment](/developers/deployment).

@@ -1,0 +1,66 @@
+---
+title: "Guide retrieval"
+description: "How the Guide finds evidence and verifies every citation"
+icon: "magnifying-glass"
+---
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  participant M as Mobile
+  participant A as API
+  participant G as Guide service
+  participant DB as PostgreSQL
+  participant W as Grounded writer
+
+  M->>A: POST /v1/ai/sessions (city or place)
+  M->>A: POST /v1/ai/sessions/{id}/messages (SSE)
+  A->>G: AskCommand
+  G->>G: VALIDATING (owner, quota, store question)
+  G->>DB: RETRIEVING
+  alt no evidence
+    G-->>M: INSUFFICIENT_EVIDENCE (no model call)
+  else evidence
+    G->>W: answer from supplied evidence only
+    W-->>G: answer + citations
+    G->>G: re-validate every citation
+    G->>DB: store answer + citations
+    G-->>M: text deltas … result
+  end
+```
+
+## Scopes
+
+| Scope | Evidence |
+|-------|----------|
+| City | Hybrid retrieval over approved facts and knowledge chunks for the city |
+| Place | The pinned place's facts and chunks only |
+
+## Retrieval
+
+`guide/retrieval.py` runs three retrievers and fuses their rankings:
+
+1. **Entity**: places and areas named in the question
+2. **Lexical**: accent-insensitive trigram search
+3. **Vector**: pgvector similarity over chunk embeddings
+
+Facts never live in chunks: a fact such as opening hours is always read from `knowledge_facts` with its source.
+
+## Citations
+
+The writer must cite the evidence units it was given. `guide/answer.py` removes any citation that does not point to supplied evidence. An answer left without a valid citation becomes `INSUFFICIENT_EVIDENCE`, and when retrieval finds nothing, no model is called at all.
+
+## Streaming
+
+With `Accept: text/event-stream`, the API sends `progress` events (`VALIDATING`, `RETRIEVING`, `ANSWERING`), `text` deltas, then a terminal `result` with the stored message and its citations. The answer is persisted before the terminal event, so after a dropped stream the client reads `GET /v1/ai/sessions/{id}/messages` instead of asking again.
+
+## Privacy and retention
+
+- Questions, answers and prompts are never logged; logs carry counts and codes.
+- Prompts get redacted DTOs only.
+- Sessions expire after `GONARRA_GUIDE_SESSION_TTL_DAYS` (30). An expired session answers 404.
+
+<Note>
+A labelled web fallback (`SEARCHING_WEB`, `ANSWERED_WEB_UNVERIFIED`) is in the contract but not built yet.
+</Note>

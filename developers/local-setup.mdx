@@ -1,0 +1,133 @@
+---
+title: "Local setup"
+description: "Run the database, the API and the mobile app on your machine"
+icon: "laptop-code"
+---
+
+The app has no offline or demo data: every screen reads from the API, and the API reads from PostgreSQL. All three must be running, **in this order**, before the app can load.
+
+## Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) with Compose v2
+- [uv](https://docs.astral.sh/uv/) and Python 3.12
+- Node.js and npm
+- Expo Go on your phone, or Xcode / Android Studio for a native build
+- Access to the project's Clerk application
+
+## 1. Start the database
+
+Docker Desktop must be running first; it does not start on login.
+
+```bash
+open -a Docker                       # macOS; wait until the whale icon stops animating
+cd fyp_dana
+docker compose up -d db --wait
+```
+
+The database listens on `127.0.0.1:5432` only.
+
+## 2. Start the API
+
+<Steps>
+  <Step title="Create the env file">
+    ```bash
+    cd apps/api
+    cp .env.example .env
+    ```
+
+    Fill in the keys. `GONARRA_DATABASE_URL` already points at the Postgres container. See [Configuration](/developers/configuration).
+  </Step>
+  <Step title="Install and migrate">
+    ```bash
+    uv sync --all-groups
+    uv run python -m app.cli db-check   # exits 1 if migrations are behind
+    uv run alembic upgrade head
+    uv run python -m app.cli seed       # cities, categories, fact fields
+    ```
+  </Step>
+  <Step title="Load the catalog">
+    On a fresh database, run the [catalog pipeline](/developers/catalog-pipeline):
+
+    ```bash
+    uv run python -m app.cli pipeline run
+    uv run python -m app.cli publish summary
+    ```
+  </Step>
+  <Step title="Run the server">
+    ```bash
+    uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ```
+
+    `--host 0.0.0.0` is required for a phone on the same Wi-Fi to reach the API.
+  </Step>
+</Steps>
+
+Check it:
+
+```bash
+curl http://localhost:8000/ready                       # needs the database
+curl "http://localhost:8000/v1/cities?locale=vi"
+```
+
+Interactive API docs are served at `http://localhost:8000/docs` in development only.
+
+## 3. Start the mobile app
+
+<Steps>
+  <Step title="Install dependencies">
+    ```bash
+    cd apps/mobile
+    npm ci
+    ```
+  </Step>
+  <Step title="Pull the Clerk keys">
+    ```bash
+    npx -y clerk@latest auth login
+    npx -y clerk@latest env pull
+    ```
+  </Step>
+  <Step title="Point the app at your API">
+    In `apps/mobile/.env.local`:
+
+    ```bash
+    EXPO_PUBLIC_API_URL=http://192.168.1.20:8000
+    ```
+
+    Use your computer's LAN IP (`ipconfig getifaddr en0` on macOS), with no trailing `/v1`. A phone cannot reach `localhost` on your computer.
+  </Step>
+  <Step title="Start Metro">
+    ```bash
+    npx expo start --go
+    ```
+
+    Press `i` for iOS, `a` for Android or `w` for web. For a native development build, run `npm run ios` or `npm run android`.
+  </Step>
+</Steps>
+
+<Warning>
+`EXPO_PUBLIC_*` values are inlined at build time. Restart Metro after you edit `.env.local`, and update the IP whenever you change networks.
+</Warning>
+
+## Demo mode
+
+To run without signing in, set both flags, or neither:
+
+| File | Variable |
+|------|----------|
+| `apps/mobile/.env.local` | `EXPO_PUBLIC_DEMO_NO_AUTH=1` |
+| `apps/api/.env` | `GONARRA_DEMO_SHARED_USER=1` |
+
+Requests without a token are then served as one shared demo account. The API refuses this flag outside `development`, `test` and `demo` environments.
+
+Without a Google Maps key, demo builds can use straight-line travel estimates: set `GONARRA_ROUTES_ESTIMATE_ENABLED=true`. Estimated legs are labelled `≈` in the app.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Troubleshooting" icon="wrench" href="/developers/troubleshooting">
+    Fix the usual setup problems
+  </Card>
+  <Card title="Testing" icon="vial" href="/developers/testing">
+    Lint, type-check and run the test suites
+  </Card>
+</CardGroup>

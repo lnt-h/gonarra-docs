@@ -1,0 +1,175 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Gonarra Documentation",
+  "description": "Gonarra is a bilingual Vietnamese/English AI trip planner and local guide for Đà Nẵng, including the Hội An area.",
+  "colors": {
+    "primary": "#0B7A75",
+    "light": "#5CC8C2",
+    "dark": "#09625E"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "App guide",
+        "icon": "mobile",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "index",
+              "quickstart",
+              "app/sign-in-and-guest-mode"
+            ]
+          },
+          {
+            "group": "Explore Đà Nẵng",
+            "pages": [
+              "app/home-and-map",
+              "app/search-and-explore",
+              "app/place-card",
+              "app/sources-and-trust"
+            ]
+          },
+          {
+            "group": "Plan a trip",
+            "pages": [
+              "app/create-a-trip",
+              "app/proposal",
+              "app/plan-health",
+              "app/edit-a-proposal",
+              "app/regenerate-a-day",
+              "app/save-a-trip"
+            ]
+          },
+          {
+            "group": "On your trip",
+            "pages": [
+              "app/trips",
+              "app/today",
+              "app/booking-handoff"
+            ]
+          },
+          {
+            "group": "Local guide",
+            "pages": [
+              "app/ask-the-guide"
+            ]
+          },
+          {
+            "group": "Account and settings",
+            "pages": [
+              "app/profile-and-preferences",
+              "app/language",
+              "app/privacy-and-ai",
+              "app/delete-account"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "app/faq",
+              "app/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "developers/introduction",
+              "developers/local-setup",
+              "developers/configuration",
+              "developers/troubleshooting"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "developers/architecture",
+              "developers/planning-pipeline",
+              "developers/guide-retrieval",
+              "developers/catalog-pipeline",
+              "developers/data-model",
+              "developers/mobile-app"
+            ]
+          },
+          {
+            "group": "Operate",
+            "pages": [
+              "developers/cli",
+              "developers/testing",
+              "developers/deployment"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "developers/where-to-change-what",
+              "developers/invariants"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "icon": "brackets-curly",
+        "groups": [
+          {
+            "group": "API documentation",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/errors",
+              "api-reference/streaming",
+              "api-reference/idempotency"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "openapi": "api-reference/openapi.yaml"
+          }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/lnt-h/gonarra-docs"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Plan a trip",
+      "href": "/app/create-a-trip"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/lnt-h/gonarra-docs"
+    }
+  }
+}

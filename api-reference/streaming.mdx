@@ -1,0 +1,63 @@
+---
+title: "Streaming"
+description: "Server-Sent Events for planning and Guide answers"
+icon: "wave-pulse"
+---
+
+Three operations stream their progress when you send `Accept: text/event-stream`, and otherwise return one JSON body:
+
+- `POST /v1/trips/{trip_id}/plan-previews`: create a proposal
+- `POST /v1/plan-previews/{preview_id}/regenerate`: regenerate a day
+- `POST /v1/ai/sessions/{session_id}/messages`: ask the Guide
+
+Each event is `event: <type>` followed by one `data:` JSON line. While idle, the server sends a `: keep-alive` comment every 15 seconds.
+
+```bash
+curl -N -X POST "http://localhost:8000/v1/trips/$TRIP_ID/plan-previews" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: text/event-stream" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d @request.json
+```
+
+## Planning events
+
+| Event | Payload | Terminal |
+|-------|---------|:--------:|
+| `progress` | `stage`, `agent` (`selector`, `researcher`, `grounded_writer` or null), `detail` | No |
+| `clarification_required` | Which of city, start date or day count is missing | Yes |
+| `preview_ready` | `preview_id`, `preview_revision`, `plan_health` | Yes |
+| `error` | `ErrorDetail` | Yes |
+
+Stages, in order: `VALIDATING_REQUEST`, `SELECTING_PLACES`, `RESEARCHING`, `VERIFYING_WEB_PLACES`, `ROUTING`, `SCHEDULING`, `CHECKING_HEALTH`, `WRITING`. The research stages appear only when the research agent runs.
+
+```text
+event: progress
+data: {"type":"progress","stage":"SELECTING_PLACES","agent":"selector"}
+
+event: preview_ready
+data: {"type":"preview_ready","preview_id":"…","preview_revision":1,"plan_health":"WARNING"}
+```
+
+## Guide events
+
+| Event | Payload | Terminal |
+|-------|---------|:--------:|
+| `progress` | `stage`: `VALIDATING`, `RETRIEVING`, `ANSWERING` | No |
+| `text` | `delta`: the next piece of the answer | No |
+| `result` | The stored `GuideMessage`, with `answer_status` and citations | Yes |
+| `error` | `ErrorDetail` | Yes |
+
+## Dropped connections
+
+Results are persisted before the terminal event. If the stream drops, don't repeat the call. Read the result instead:
+
+- Planning: `GET /v1/plan-previews/{preview_id}`
+- Guide: `GET /v1/ai/sessions/{session_id}/messages`
+
+If you retry a planning call, send the same `Idempotency-Key` so the server returns the same preview rather than making a second one.
+
+<Tip>
+Browsers' `EventSource` can't send a POST body or headers. The mobile app parses the stream over `fetch` instead (`src/lib/api/sse.ts`).
+</Tip>

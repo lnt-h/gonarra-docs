@@ -1,0 +1,48 @@
+---
+title: "Idempotency and revisions"
+description: "Retry safely and avoid overwriting newer changes"
+icon: "repeat"
+---
+
+## Idempotency keys
+
+Send a client-generated UUID in the `Idempotency-Key` header to make a mutating call safe to retry. Keys are scoped by account and operation and kept for 24 hours.
+
+| Operation | Key |
+|-----------|-----|
+| `POST /v1/trips` | Optional |
+| `POST /v1/trips/{trip_id}/plan-previews` | Optional |
+| `PATCH /v1/plan-previews/{preview_id}` | Optional |
+| `POST /v1/plan-previews/{preview_id}/regenerate` | Optional |
+| `POST /v1/ai/sessions/{session_id}/messages` | Optional |
+| `POST /v1/plan-previews/{preview_id}/accept` | **Required** |
+| `POST /v1/admin/places/{place_id}/unpublish` | **Required** |
+
+| Retry | Result |
+|-------|--------|
+| Same key, same body, after completion | The stored status and body, with `Idempotent-Replayed: true`. No side effect is repeated. |
+| Same key, different body | `409 idempotency_key_reused` |
+| Same key, still running | `409 idempotency_in_progress` (retryable) |
+
+## Revisions
+
+### Trips
+
+`trips.revision` changes only on Save and on a title update. Updating, deleting or saving a trip carries the expected trip revision; a mismatch answers `409 revision_conflict` with `context.current_revision`.
+
+### Previews
+
+Every generation, edit and regeneration appends an immutable revision. Edits send `base_revision`; if it isn't the current head, the API answers `409` and appends nothing. Read a specific revision with `GET /v1/plan-previews/{preview_id}?revision=n`.
+
+## Save
+
+`POST /v1/plan-previews/{preview_id}/accept` runs in one transaction:
+
+1. Checks ownership and that the preview is active
+2. Checks `expected_preview_revision` and `expected_trip_revision`
+3. Refuses `BLOCKED` plans with `409 plan_blocked`
+4. Requires `acknowledge_web_unverified: true` when any stop is `WEB_UNVERIFIED`
+5. Checks every stop is still published
+6. Replaces the trip's days, stops and legs, increments `trips.revision` and marks the preview `SAVED`
+
+Model and provider calls never run inside a database transaction, so a failed call can't touch a saved trip.

@@ -1,0 +1,48 @@
+---
+title: "Privacy and AI"
+description: "What Gonarra sends to AI services, and what it keeps"
+icon: "lock"
+---
+
+## What is sent to AI
+
+| Sent to Google Gemini | Never sent |
+|-----------------------|------------|
+| Your planning request text and notes | Your name and account ID |
+| Your Guide questions | Your email and other contact details |
+| Source-checked place descriptions used as evidence | Your precise location |
+| | Your trip IDs |
+
+Gonarra strips personal details from every request before it leaves the server. If it cannot do that safely, the request is not sent.
+
+## What AI does, and doesn't do
+
+AI **ranks** source-checked places for your trip and **writes** short explanations and Guide answers from the evidence Gonarra supplies.
+
+Gonarra's own code works out the schedule, times, distances and Plan Health. AI never writes place descriptions, facts, opening hours, prices, distances or travel times.
+
+## What Gonarra stores
+
+| Data | Where | How long |
+|------|-------|----------|
+| Account identity and sign-in | [Clerk](https://clerk.com) | Until you delete your account |
+| Profile name and travel preferences | Gonarra, with your account | Until you delete your account |
+| Saved trips | Gonarra, with your account | Until you delete the trip or your account |
+| Unsaved proposals | Gonarra | 24 hours |
+| Guide conversations | Gonarra | 30 days |
+| Language choice | Your device | Until you change it |
+| Guest preferences | Your device, in memory | Until the app restarts |
+
+Server logs record request IDs, routes, status codes and timings. They never contain your questions, answers, prompts, tokens or location.
+
+## Your location
+
+Location permission is optional. It is used only to centre the map on you, and your precise location is never sent to AI services.
+
+## Delete your data
+
+You can delete your account and all its data at any time. See [Delete your account](/app/delete-account).
+
+<Note>
+The official Terms of Service and Privacy Policy have not been published yet. The app is a development version for testing.
+</Note>

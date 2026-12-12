@@ -1,0 +1,22 @@
+---
+title: "Troubleshooting"
+description: "Fix common problems when running Gonarra locally"
+icon: "wrench"
+---
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| Home shows a red error banner; `/health` is 200 but `/v1/cities` is 500 with `connection to server at "127.0.0.1", port 5432 failed` | Postgres is down, usually because Docker Desktop is not running | Start Docker, run `docker compose up -d db --wait`, then pull to refresh |
+| "Not configured" screen in the app | `EXPO_PUBLIC_API_URL` is empty or not `http(s)://` | Fix `.env.local` and restart Metro |
+| App shows offline or a network error, but `curl` on the computer works | The phone can't reach the API: wrong LAN IP, API bound to `127.0.0.1`, or phone on another network | Update the IP and start uvicorn with `--host 0.0.0.0` |
+| `db-check` exits 1 | Migrations are behind the code | `uv run alembic upgrade head` |
+| Catalog is empty after recreating the database | The volume was recreated | Run `uv run python -m app.cli seed`, then `pipeline run` |
+| Every request is 401 in demo mode | Only one of the demo flags is set | Set both `EXPO_PUBLIC_DEMO_NO_AUTH=1` and `GONARRA_DEMO_SHARED_USER=1`, or neither |
+| The API refuses to start with a demo or estimate flag | `GONARRA_ENVIRONMENT` is `staging` or `production` (the default) | Set `GONARRA_ENVIRONMENT=development` |
+| Travel legs show "Route unavailable" | No Google Maps key and estimates are off | Add `GONARRA_GOOGLE_MAPS_API_KEY`, or set `GONARRA_ROUTES_ESTIMATE_ENABLED=true` in development |
+| Proposals have no "why this stop" notes | No Gemini key, or the Gemini quota is used up | Add `GONARRA_GEMINI_API_KEY`. Without it, rationales are `null` by design. |
+| Integration tests refuse to run | The database name doesn't end in `_test`, `_it` or `_ci` | Use a dedicated test database. See [Testing](/developers/testing). |
+
+## Error envelope
+
+Every failed request returns a JSON body with a `request_id`. Search the API log for that ID to find the failure. See [Errors](/api-reference/errors).

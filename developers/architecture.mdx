@@ -1,0 +1,119 @@
+---
+title: "Architecture"
+description: "Runtime components, layering rules and the invariants that hold them together"
+icon: "sitemap"
+---
+
+## Runtime overview
+
+```mermaid
+flowchart LR
+  subgraph client["apps/mobile"]
+    UI["Expo Router screens"]
+    API_CLIENT["lib/api: typed client + SSE"]
+    UI --> API_CLIENT
+  end
+
+  subgraph server["apps/api (one container)"]
+    HTTP["FastAPI /v1 REST + SSE"]
+    PLAN["planning"]
+    GUIDE["guide"]
+    TRIPS["trips"]
+    CUR["curation"]
+    ING["ingestion CLI"]
+    AI["ai + agents"]
+    HTTP --> PLAN & GUIDE & TRIPS
+    PLAN --> AI
+    GUIDE --> AI
+    ING --> CUR
+  end
+
+  DB[("PostgreSQL 16<br/>PostGIS · pgvector · pg_trgm")]
+  CLERK["Clerk"]
+  GEM["Gemini"]
+  GROQ["Groq"]
+  TAV["Tavily"]
+  ROUTES["Google Routes"]
+  OPEN["Wikidata, OSM, Wikipedia,<br/>Wikivoyage, Commons"]
+
+  API_CLIENT -->|"HTTP /v1"| HTTP
+  API_CLIENT -.->|"sign-in"| CLERK
+  HTTP -->|"JWKS verify"| CLERK
+  HTTP --> DB
+  PLAN --> ROUTES
+  AI --> GEM & GROQ & TAV
+  ING --> OPEN
+```
+
+The mobile app and the API are coupled only through the `/v1` contract (ADR-001). There is no shared schema and no server-side session: the app sends a Clerk JWT on every request.
+
+## Components
+
+| Module | Responsibility |
+|--------|----------------|
+| `api/` | Routes, SSE framing, input guard, error envelope |
+| `planning/` | Orchestrator, candidate pool, rule selector, OR-Tools solver, Plan Health, calendar rules |
+| `guide/` | Hybrid retrieval, evidence, grounded answers and citation checks |
+| `trips/` | Preview edits, Save, snapshots, idempotency, booking handoff, account deletion |
+| `catalog/` | Place cards, accent-insensitive search, reference data |
+| `curation/` | Publication gate, dedupe, facts, chunks and embeddings |
+| `ingestion/` | One CLI importer per open-data source |
+| `routing/` | Google Routes adapter, demo estimate, leg matrix and cache |
+| `ai/` | Model chains, quota ledger, redaction, invocation records |
+| `agents/` | The only place Agno agents are built: selector, researcher, grounded writer |
+| `research/` | Tavily search, page fetch with SSRF guard, Places existence check |
+| `security/` | Clerk JWT verification, demo user, operator allow-list |
+
+## Layering
+
+`import-linter` (configured in `apps/api/pyproject.toml`) enforces:
+
+```text
+api  →  planning / guide / trips / catalog / curation / research
+planning → routing, ai, agents (only the orchestrator)
+agents → ai, config
+catalog / curation / ingestion → never agents or AI output at runtime
+solver → pure: no DB, AI, HTTP or routing
+models / schemas / db / security / observability → never api
+```
+
+Provider SDKs live only in their adapter, for example `ai/providers.py`, `research/tavily.py` and `routing/google_routes.py`.
+
+## Key invariants
+
+<AccordionGroup>
+  <Accordion title="Authorization before work" icon="user-lock">
+    Ownership is checked before any retrieval, model or provider call. Account IDs, contact data and precise location never leave the server.
+  </Accordion>
+  <Accordion title="Deterministic code owns decisions" icon="microchip">
+    Domain rules, scheduling, validation and authorization live in code. Models propose place IDs or write cited text, and code validates both. Distances and durations come only from the routing provider.
+  </Accordion>
+  <Accordion title="Default deny for provider data" icon="ban">
+    Provider data is persisted only under an ACTIVE provider policy (ADR-006). DRAFT policies exist only in development, test and demo.
+  </Accordion>
+  <Accordion title="Quota degrades, never fails" icon="gauge">
+    Every provider call passes the quota ledger. Over a cap, the request falls back to a cheaper model, rule-based selection or a null rationale.
+  </Accordion>
+  <Accordion title="Save is explicit" icon="floppy-disk">
+    A preview is a draft with revisions. Only `POST /v1/plan-previews/{id}/accept` creates or updates a saved trip (ADR-009).
+  </Accordion>
+</AccordionGroup>
+
+## Architecture decisions
+
+| ADR | Decision |
+|-----|----------|
+| ADR-001 | Modular monolith behind an HTTP API |
+| ADR-002 | Single-VM hosting with Docker Compose |
+| ADR-003 | PostgreSQL with PostGIS and pgvector |
+| ADR-004 | Gemini as a bounded proposal engine |
+| ADR-005 | Clerk for identity |
+| ADR-006 | Runtime-only provider data, default deny |
+| ADR-009 | Revisioned previews and explicit Save |
+| ADR-010 | Grounded Guide retrieval |
+| ADR-011 | OR-Tools scheduling |
+| ADR-012 | CLI ingestion and embedding |
+| ADR-013 | Agno multi-agent planner |
+| ADR-014 | Research agent trust labels |
+
+The full records are in `docs/04-design/adr/`.

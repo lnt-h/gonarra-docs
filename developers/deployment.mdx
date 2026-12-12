@@ -1,0 +1,112 @@
+---
+title: "Deployment"
+description: "Run Gonarra's API in production on one VM with Docker Compose"
+icon: "server"
+---
+
+## Production stack
+
+Production runs `docker-compose.prod.yml` on one VM:
+
+| Service | Role |
+|---------|------|
+| `caddy` | Automatic HTTPS; the only service with host ports |
+| `api` | FastAPI, non-root, `GONARRA_ENVIRONMENT=production` pinned |
+| `db` | PostgreSQL 16 + PostGIS + pgvector, no published port |
+| `migrate` | One-shot `alembic upgrade head`; `api` starts only after it exits 0 |
+| `backup` | Nightly `pg_dump -Fc`, kept 14 days |
+
+Images build on the VM for its own architecture (arm64 on EC2 t4g, amd64 elsewhere).
+
+Below, `dc` means `docker compose -f docker-compose.prod.yml`, run from the repository root.
+
+## First deploy
+
+<Steps>
+  <Step title="DNS and firewall">
+    Create an A (and AAAA, if used) record for the API host. Allow inbound 22, 80/tcp, 443/tcp and 443/udp.
+  </Step>
+  <Step title="Install Docker">
+    On a fresh Ubuntu 24.04 VM:
+
+    ```bash
+    curl -fsSL https://get.docker.com | sudo sh
+    sudo usermod -aG docker "$USER" && newgrp docker
+    docker compose version   # v2.24+ required
+    ```
+  </Step>
+  <Step title="Get the code and create .env">
+    ```bash
+    sudo mkdir -p /opt/gonarra && sudo chown "$USER" /opt/gonarra
+    git clone <repository-url> /opt/gonarra && cd /opt/gonarra
+    cp infra/.env.example .env && chmod 600 .env
+    $EDITOR .env   # GONARRA_API_HOST, ACME_EMAIL, POSTGRES_PASSWORD, Clerk and provider keys
+    ```
+  </Step>
+  <Step title="Build and start">
+    ```bash
+    export GONARRA_API_TAG=$(git rev-parse --short HEAD)
+    dc up -d --build --wait
+    dc ps
+    curl -fsS https://<GONARRA_API_HOST>/ready
+    ```
+
+    `migrate` should show `Exited (0)`; `db` and `api` healthy; `caddy` and `backup` running.
+  </Step>
+  <Step title="Seed and load the catalog">
+    ```bash
+    dc run --rm --no-deps api python -m app.cli seed
+    dc run --rm --no-deps api python -m app.cli pipeline run
+    ```
+  </Step>
+</Steps>
+
+## Update
+
+```bash
+cd /opt/gonarra && git pull
+export GONARRA_API_TAG=$(git rev-parse --short HEAD)
+dc exec backup /bin/sh /usr/local/bin/gonarra-backup.sh once   # pre-deploy dump
+dc up -d --build --wait
+```
+
+Caddy retries the upstream for 15 seconds, so the short API restart shows as a slow request, not a 502. There is no zero-downtime deploy.
+
+## Rollback
+
+Images are tagged by commit, so the previous image is still on the VM:
+
+```bash
+GONARRA_API_TAG=<previous sha> dc up -d --no-build --no-deps api
+```
+
+`--no-deps` skips `migrate`. If the bad release ran a migration the old code can't use, downgrade it with the new image first, or restore the pre-deploy dump.
+
+## Backups and restore
+
+- `backup` dumps nightly at `BACKUP_HOUR` (default 03:00 Asia/Ho_Chi_Minh), checks each dump and deletes dumps older than 14 days.
+- List dumps: `dc exec backup ls -lh /backups`
+- Copy dumps off the VM for protection against losing the host.
+- Restore one dump (stops the API, recreates the database, restores, migrates and restarts):
+
+```bash
+infra/backup/restore.sh gonarra-20261109T200000Z.dump
+```
+
+## Logs and health
+
+```bash
+dc ps                          # health of every service
+dc logs -f --tail=100 api      # application log
+dc logs -f caddy               # JSON access log, query strings and auth headers redacted
+dc logs migrate                # last migration run
+```
+
+`/health` is liveness and `/ready` checks the database. Docker marks `api` unhealthy after three failed `/ready` probes, and `restart: unless-stopped` brings containers back after a crash or a reboot.
+
+## Operational rules
+
+- `GONARRA_ENVIRONMENT` defaults to `production`.
+- Demo flags and DRAFT provider policies are refused in staging and production.
+- `/docs` is off outside development.
+- Logs never carry tokens, precise locations, questions, transcripts or full prompts.

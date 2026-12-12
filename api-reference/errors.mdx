@@ -1,0 +1,62 @@
+---
+title: "Errors"
+description: "The error envelope and error codes"
+icon: "circle-exclamation"
+---
+
+## Error envelope
+
+Every non-2xx response uses the same envelope and carries `X-Request-ID`:
+
+```json
+{
+  "error": {
+    "code": "revision_conflict",
+    "message": "The trip changed since this preview was opened.",
+    "retryable": false,
+    "request_id": "req_example_0002",
+    "context": { "expected_trip_revision": 1, "current_revision": 2 }
+  }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `code` | Stable machine-readable code. Branch on this. |
+| `message` | Safe to show to users |
+| `retryable` | Whether retrying the same request may succeed |
+| `request_id` | Correlates with server logs |
+| `context` | Optional details, such as field errors or the current revision |
+
+Provider bodies, SQL errors, tokens, prompts and question text never appear in `message` or `context`.
+
+## Error codes
+
+| HTTP | Code | Meaning |
+|------|------|---------|
+| 400 | `invalid_cursor` | Malformed cursor |
+| 401 | `authentication_required` | Token missing, invalid or expired |
+| 403 | `curator_role_required` | Not on the operator allow-list |
+| 404 | `resource_not_found` | Absent, or owned by another account |
+| 404 | `feature_disabled` | The feature flag is off |
+| 409 | `revision_conflict` | The expected revision is stale; `context.current_revision` has the current one |
+| 409 | `idempotency_key_reused` | Same key, different body |
+| 409 | `idempotency_in_progress` | Same key still running. Retryable. |
+| 409 | `plan_blocked` | Save refused: Plan Health is `BLOCKED` |
+| 409 | `trip_not_saved` | The operation needs a saved trip |
+| 409 | `deletion_in_progress` | The account is being deleted |
+| 409 | `demo_account_not_deletable` | The shared demo account can't be deleted |
+| 410 | `preview_expired`, `preview_closed` | The preview expired, was discarded or was already saved |
+| 422 | `validation_error` | Field errors in `context`. Also returned for a NUL character in any input. |
+| 422 | `unsupported_request` | Outside the product scope, such as another city or more than 3 days |
+| 422 | `place_not_in_city` | The place is not in the trip's city |
+| 422 | `publication_incomplete` | A place is no longer published |
+| 422 | `web_unverified_acknowledgement_required` | Save needs `acknowledge_web_unverified: true` |
+| 429 | `quota_exceeded` | Daily per-account cap reached. Retryable after `Retry-After`. |
+| 500 | `internal_error` | Unexpected failure. The exception text is never returned. |
+| 501 | `not_implemented` | Indicative stay prices with the flag on but no provider |
+| 503 | `service_unavailable` | A dependency is down. Saved trips and the last preview are unchanged. |
+
+## Quotas
+
+Each account can make 10 proposals (creation and day regeneration) and ask 40 Guide questions per day. A reached cap answers `429 quota_exceeded` before any provider call. Catalog reads, edits and Save are not quota-limited.

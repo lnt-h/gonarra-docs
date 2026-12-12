@@ -1,0 +1,79 @@
+---
+title: "Edit a proposal"
+description: "Move, add, replace, lock and remove stops, and change visit times and travel modes"
+icon: "pen-to-square"
+---
+
+## Overview
+
+You can change anything in a proposal before you save it. After each change, Gonarra recalculates times, travel legs and Plan Health. Manual edits never call AI, so they are quick and do not count towards your daily limit.
+
+Edits change the **draft** only. Your saved trip does not change until you [save](/app/save-a-trip).
+
+## Turn on editing
+
+On the proposal, tap **Edit**. Tap **Done** when you finish.
+
+## Edit a stop
+
+<Steps>
+  <Step>
+    Tap **Edit stop** on the stop you want to change
+  </Step>
+  <Step>
+    Change any of the following:
+
+    - **Visit duration**: from 15 to 240 minutes, in 15-minute steps
+    - **How to get here**: **Walk** or **Drive** from the previous stop
+    - **Position**: move it earlier, to the start, or to another day
+  </Step>
+  <Step>
+    Tap **Apply**
+  </Step>
+</Steps>
+
+Gonarra shows "Recalculating times after your edit…" and then **Plan updated**.
+
+## Reorder stops
+
+In edit mode, use **Move up** and **Move down** on a stop.
+
+## Add a stop
+
+<Steps>
+  <Step>
+    Tap **Add a stop** at the end of a day
+  </Step>
+  <Step>
+    Search or choose a category. Only source-checked places in the city are shown.
+  </Step>
+  <Step>
+    Tap **Choose**
+  </Step>
+</Steps>
+
+A day can have up to 20 stops. A place can only be in the trip once.
+
+## Replace a stop
+
+Open **Edit stop** and tap **Replace**, then choose the new place. The new stop keeps the old one's position.
+
+## Lock a stop
+
+Open **Edit stop** and tap **Lock**. A locked stop keeps its day, position and visit duration when you [regenerate a day](/app/regenerate-a-day). Unlock it before you move it to another day or remove it.
+
+## Remove a stop
+
+Open **Edit stop**, tap **Remove** and confirm. The stop and its travel leg are removed from the draft.
+
+## When an edit can't be applied
+
+| Message | What to do |
+|---------|-----------|
+| This draft changed elsewhere | Tap **Reload and reapply** to apply your change to the latest version |
+| This draft expired | Create the plan again. Your saved trip is unchanged. |
+| That would run this day past midnight | Shorten or remove a stop |
+| This place is already in the trip | Choose another place |
+| You are offline | Editing pauses. Your change is kept; try again when you are back online. |
+
+If a change is waiting, you see "1 change waiting" with **Try again** and **Discard change**.

@@ -1,0 +1,42 @@
+---
+title: "Where to change what"
+description: "Which files to touch for common changes"
+icon: "map"
+---
+
+| Change | Files |
+|--------|-------|
+| New or changed HTTP field or endpoint | `apps/api/app/schemas/*`, `api/routes/*`, `docs/04-design/api/openapi.yaml`, `apps/api/openapi.json`, mobile `schema.d.ts` and `types.ts` |
+| Planner ranking or fallback | `planning/pool.py`, `planning/rule_selector.py`, `agents/selector.py`, `agents/validators.py` |
+| Scheduling, timing, travel modes | `planning/solver/`, `planning/leg_modes.py`, `planning/assemble.py` (ADR-011) |
+| A Plan Health rule | `planning/health.py`, `planning/calendar/`, `trips/snapshot.py`, mobile `features/planner/health` |
+| Edit or Save behaviour | `trips/service.py`, `trips/snapshot.py`, `trips/idempotency.py`, mobile `features/planner/edit`, `features/save` |
+| Guide retrieval or citations | `guide/`, `curation/city_chunks.py`, `curation/chunks.py` (ADR-010) |
+| The publication gate | `curation/auto_publish.py`, `apps/api/data/README.md` (DEC-022, DEC-031) |
+| Import a new source | `ingestion/<source>.py`, `ingestion/cli.py`, `ingestion/policies.py`, `source_revisions` |
+| Calendar rules | `apps/api/data/closure_rules/da-nang.yaml`, `ingestion/calendar.py`, `curation/closure_rules.py` |
+| Copy or a new screen | `apps/mobile/src/features/…`, `src/app/…`, and **both** locale folders |
+| Clerk or app identity | `apps/mobile/.env.local`, API Clerk settings |
+
+<Warning>
+Never change the app's slug, scheme or bundle IDs without a naming decision.
+</Warning>
+
+## Contract changes
+
+When code and contract differ, update the contract in the same change:
+
+<Steps>
+  <Step>
+    Update the Pydantic schema and the route
+  </Step>
+  <Step>
+    Update `docs/04-design/api/openapi.yaml`
+  </Step>
+  <Step>
+    Regenerate `apps/api/openapi.json` with `uv run python scripts/export_openapi.py`
+  </Step>
+  <Step>
+    Regenerate mobile types with `npm run gen:api` and run `npm run typecheck`
+  </Step>
+</Steps>

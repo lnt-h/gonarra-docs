@@ -1,0 +1,83 @@
+---
+title: "Planning pipeline"
+description: "How a trip proposal is made, edited, regenerated and saved"
+icon: "route"
+---
+
+## Create a proposal
+
+`POST /v1/trips/{trip_id}/plan-previews` runs the orchestrator (`planning/orchestrator.py`) inside the request. With `Accept: text/event-stream` it streams `progress` events and ends with `preview_ready`.
+
+```mermaid
+sequenceDiagram
+  participant M as Mobile
+  participant A as API
+  participant O as Orchestrator
+  participant S as Selector LLM
+  participant R as Routing
+  participant T as OR-Tools
+  participant H as Plan Health
+  participant W as Writer LLM
+
+  M->>A: POST /v1/trips/{id}/plan-previews (SSE)
+  A->>O: ProposeTripCommand
+  O->>O: VALIDATING_REQUEST
+  O->>O: SELECTING_PLACES (rule pre-rank)
+  O->>S: re-rank published IDs
+  S-->>O: ranked IDs (validated)
+  O->>R: one leg matrix
+  O->>T: one multi-day model
+  O->>H: CHECKING_HEALTH in code
+  O->>W: rationales from supplied text
+  O->>A: persist preview revision 1
+  O-->>M: progress… then preview_ready
+```
+
+## Stages
+
+| Stage | What happens | If it fails |
+|-------|--------------|-------------|
+| `VALIDATING_REQUEST` | Ownership before any model or provider call; expected revision; preferences; quota; idempotency claim | Terminal `error` event |
+| `SELECTING_PLACES` | Pool = published, non-area places in the city. The rule selector pre-ranks; `PLACE_SELECTOR` re-ranks under quota. | Rule-based selection; `model_version` records it |
+| `RESEARCHING` | Only with `GONARRA_RESEARCH_ENABLED` and a thin pool, under a hard timeout. Candidates are labelled `WEB_UNVERIFIED`. | Plan continues with a `RESEARCH_SKIPPED` assumption |
+| `ROUTING` | One matrix over the pool and the day anchor: Google Routes (`TRAFFIC_UNAWARE`), demo estimate, or none | Legs `UNAVAILABLE`; estimates carry `LEG_ESTIMATED` |
+| `SCHEDULING` | One OR-Tools model assigns days, order and times: pace caps, category variety, must-sees, locks, car-free areas, ticket grouping | A place is dropped with a typed reason; `STOPS_LEFT_OUT` |
+| `CHECKING_HEALTH` | Opening windows, closures, lunar dates, Tết, ticket validity, legs, stale facts, missing must-sees | Never blocks generation |
+| `WRITING` | `GROUNDED_WRITER` writes short rationales from the place's description, area, category and time of day | `null` rationale |
+| Persist | ACTIVE preview, revision 1, 24-hour TTL, `preview_ready` | Terminal `error` event |
+
+Pace caps are 4 stops per day for `RELAXED`, 6 for `BALANCED` and 8 for `PACKED`.
+
+<Note>
+Models may select only published Gonarra place IDs. An unknown ID or field in model output is a validation failure, not a fallback.
+</Note>
+
+## Edit a proposal
+
+`PATCH /v1/plan-previews/{preview_id}` takes a list of operations (move, add, remove, replace, retime, day mode) with `base_revision` and an `Idempotency-Key`.
+
+The server applies the snapshot edit, re-measures changed legs, re-times the day sequentially and recomputes Plan Health, then returns a new revision. **No AI and no solver** run on a manual edit.
+
+A stale `base_revision` returns `409 revision_conflict` with the current revision instead of overwriting.
+
+## Regenerate a day
+
+`POST /v1/plan-previews/{preview_id}/regenerate` re-runs the planner for one day, keeping other days, locked stops and mode restrictions. It streams like creation and counts towards the proposal quota.
+
+## Save
+
+`POST /v1/plan-previews/{preview_id}/accept` requires an `Idempotency-Key`. In one transaction it checks ownership, the preview and trip revisions, that `plan_health` is not `BLOCKED`, that `acknowledge_web_unverified` is set when needed, and that every stop is still published. It then replaces the trip's days, stops and legs, increments `trips.revision` and marks the preview `SAVED`.
+
+A retry with the same key replays the stored response with `Idempotent-Replayed: true`. Model and provider calls run outside database transactions, so a failure never touches a saved trip.
+
+## Plan Health
+
+Plan Health lives in `planning/health.py` and `planning/calendar/`. Calendar rules are loaded from `apps/api/data/closure_rules/da-nang.yaml`.
+
+| Severity | Conflict types |
+|----------|----------------|
+| `BLOCKING` | `CLOSED_AT_PLANNED_TIME`, `CLOSED_ON_DATE`, `LEG_UNAVAILABLE`, `LEG_MODE_RESTRICTED`, `DAY_WINDOW_EXCEEDED`, `WEB_PLACE_UNRESOLVED` |
+| `WARNING` | `FACT_STALE`, `MUST_SEE_NOT_INCLUDED`, `LUNAR_EVENT_CONFLICT`, `TICKET_VALIDITY`, `SEASONAL_WARNING`, `WEB_PLACE_UNVERIFIED` |
+| `INFO` | `OPENING_HOURS_UNKNOWN`, `LEG_ESTIMATED` |
+
+`plan_health` is `BLOCKED` if any blocking conflict exists, otherwise `WARNING` if any warning exists or any stop is `WEB_UNVERIFIED`, otherwise `GOOD`. INFO notices never change the status.

@@ -1,0 +1,60 @@
+---
+title: "Plan Health"
+description: "How Gonarra checks opening hours, closures, holidays and travel legs in your plan"
+icon: "heart-pulse"
+---
+
+## Overview
+
+Plan Health checks your plan against everything Gonarra knows: opening hours, weekly and monthly closures, lunar-calendar dates such as Tết, ticket rules and travel legs. It runs every time the plan changes, and it never stops a proposal from being created.
+
+<Note>
+Plan Health is worked out by Gonarra's code from cited facts, not by AI.
+</Note>
+
+## Status
+
+| Status | Pill | Meaning | Can you save? |
+|--------|------|---------|:-------------:|
+| **Good** | Looks good | Every stop is open at its planned time, every leg has a route and each day ends on time | Yes |
+| **Warning** | *n* to check | Something is worth checking, such as hours that may be out of date | Yes |
+| **Blocked** | Needs changes | Something must be fixed, such as a stop that is closed at its planned time | No |
+
+Tap the pill, or **See details**, to open the Plan Health screen.
+
+## The Plan Health screen
+
+Problems are grouped into **Must fix** (blocking) and **Worth checking** (warnings). Each one names the day and stop it affects, and offers a shortcut:
+
+- **Move to start of day**
+- **Change travel mode**
+- **Replace**
+- **Shorten or remove**
+- **See place card**
+
+Tap **Go to stop** to jump to the stop in the timeline.
+
+## What Plan Health checks
+
+| Check | Severity | What it means |
+|-------|----------|---------------|
+| Closed at planned time | Blocking | The place is closed when you plan to arrive |
+| Closed on this date | Blocking | The place has a weekly, yearly or holiday closure on that day |
+| Day window exceeded | Blocking | The day runs past the end time you chose |
+| Route unavailable — no estimate | Blocking | Gonarra could not get a travel time for a leg |
+| This travel mode is not allowed here | Blocking | For example, driving into a car-free area |
+| Web place could not be confirmed | Blocking | A place found on the web could not be confirmed to exist |
+| Lunar calendar event on this date | Warning | For example, the first days of Tết, or Hội An's lantern night on the 14th day of each lunar month |
+| Ticket may not be valid for this plan | Warning | For example, a same-day ticket whose stops are on different days |
+| Seasonal notice | Warning | A seasonal rule applies, such as weather or a seasonal closure |
+| Hours may be out of date | Warning | The opening hours have not been confirmed recently |
+| A must-see place could not be included | Warning | One of your must-sees did not fit |
+| Found on the web, not source-checked | Warning | A stop came from a web search |
+| Hours not listed | Info | Gonarra has no opening hours for the place. Check before you go. |
+| Travel times are estimates | Info | Demo builds only: travel times are straight-line estimates |
+
+Info notices never change the plan's status.
+
+<Tip>
+Real opening hours can change. Check the place card, or the place itself, before you go.
+</Tip>

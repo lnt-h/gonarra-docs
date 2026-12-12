@@ -1,0 +1,67 @@
+---
+title: "Read your proposal"
+description: "The timeline, map, travel legs and notes in a trip proposal"
+icon: "list-timeline"
+---
+
+## Overview
+
+A proposal is a **draft** trip. It shows every day as a timeline and on a map, with Plan Health at the top. A proposal is marked **Unsaved** until you [save it](/app/save-a-trip), and it expires after 24 hours if you do not.
+
+## The header
+
+The header shows the city, dates, number of days and stops, and three stats:
+
+- **Duration**: how many days
+- **Stops**: how many places in total
+- **Plan Health**: **Good**, **Warning** or **Blocked**. See [Plan Health](/app/plan-health).
+
+## Day-by-day itinerary
+
+Use the day tabs (**Day 1 · date**) to switch days. Each day lists its stops in order.
+
+<AccordionGroup>
+  <Accordion title="Stops" icon="location-dot">
+    Each stop shows its number, name, photo, planned arrival time and visit length. Tap **Place card** to open the [place card](/app/place-card). A stop found on the web shows **From the web**.
+  </Accordion>
+  <Accordion title="Why this stop" icon="sparkles">
+    A short note on why the stop was chosen, written by Gonarra AI from the place's description. Tap it to read the whole note. If AI was unavailable, there is no note.
+  </Accordion>
+  <Accordion title="Travel legs" icon="person-walking">
+    Between two stops, a leg shows **Walk** or **Drive** and the travel time. Travel times come from Google Routes. In demo builds without Google Routes, times are straight-line estimates and are marked **≈**.
+
+    **Route unavailable — no estimate** means Gonarra could not get a route. A day with an unavailable leg is **Blocked** until you change the travel mode or replace the stop.
+  </Accordion>
+  <Accordion title="Assumptions" icon="clipboard-list">
+    What Gonarra assumed while planning, for example that a must-see could not fit, or that a web search was skipped.
+  </Accordion>
+</AccordionGroup>
+
+## The map
+
+The map shows the day's stops as numbered pins. Tap a stop in the timeline to see it on the map, or use **Previous** and **Next** to step through the day. Tap **Show all stops of the day** to zoom out.
+
+<Note>
+Lines on the map join stops directly. They are not the actual road route.
+</Note>
+
+## Car-free areas
+
+Some areas, such as Hội An's old town, are walking only. Gonarra plans those legs as **Walk** automatically, and Plan Health warns you if you change one to **Drive**.
+
+## What you can do next
+
+<CardGroup cols={2}>
+  <Card title="Check Plan Health" icon="heart-pulse" href="/app/plan-health">
+    See and fix problems
+  </Card>
+  <Card title="Edit the proposal" icon="pen-to-square" href="/app/edit-a-proposal">
+    Move, add, replace or remove stops
+  </Card>
+  <Card title="Regenerate a day" icon="arrows-rotate" href="/app/regenerate-a-day">
+    Redo one day and keep the others
+  </Card>
+  <Card title="Save the trip" icon="floppy-disk" href="/app/save-a-trip">
+    Keep it in Trips
+  </Card>
+</CardGroup>

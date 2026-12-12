@@ -1,0 +1,84 @@
+---
+title: "Catalog pipeline"
+description: "Import open data, apply the publication gate and publish places"
+icon: "database"
+---
+
+## Overview
+
+The catalog is built by an operator-run CLI, with no queue. It imports open data into staging tables with field-level provenance, then publishes places that pass an automated gate. **Publishing is code, never a model** (DEC-022, DEC-031).
+
+## Run the pipeline
+
+```bash
+cd apps/api
+uv run python -m app.cli pipeline run
+```
+
+`pipeline run` executes these steps in order:
+
+| Step | What it does |
+|------|--------------|
+| `areas load` | Travel-area polygons |
+| `ingest wikidata` | Items in the Đà Nẵng bounding box, with parts and classes |
+| `ingest wikidata-link` | Links staged places to Wikidata items |
+| `ingest wikipedia` | Extracts and page images |
+| `ingest osm` | Overpass tags, names and `opening_hours` |
+| `ingest wikivoyage` | Listings and descriptions (CC BY-SA 4.0), throttled |
+| `ingest commons` | Images and licences |
+| `ingest sheet` | The owner's curated sheet: descriptions and facts |
+| `web-candidates promote` | Web candidates → catalog candidates, never published directly |
+| `publish auto` | The publication gate; embeds chunks on write |
+| `closure-rules load` | Calendar rules from `data/closure_rules/da-nang.yaml` |
+| `caches sweep` | Retention |
+
+## The publication gate
+
+`curation/auto_publish.py` publishes a place only when it has:
+
+- a staged record with a source revision and an editorial source
+- a category, an area and a valid name in each locale
+- a licence for every piece of content shown
+- a source for every known fact
+- no violations from `fn_publication_gate_violations`
+
+### Rules
+
+- **Food, cafés and nightlife are curated-only.** They need the owner sheet, a Wikivoyage listing or a Wikidata item. An OSM restaurant alone is not a recommendation.
+- **Descriptions** come only from the owner sheet, Wikivoyage or Wikipedia, per locale. A description shorter than 80 characters is a stub and counts as absent. A place may publish without one; its card says "No description yet".
+- **Areas** such as bays, peninsulas, mountain ranges and old towns publish with `is_area = true`. They appear on the map and in the Guide, never as a planner stop.
+- **AI content is retired.** The old AI summary and AI facts providers stay as an audit trail only.
+
+## Check the result
+
+```bash
+uv run python -m app.cli publish summary        # release-gate counts
+uv run python -m app.cli publish audit-sample   # random 10% CSV for accuracy measurement
+```
+
+The release gate requires at least 100 published places in Đà Nẵng, 30 in the Hội An area and 20 food, café or market venues.
+
+## Calendar rules
+
+`apps/api/data/closure_rules/da-nang.yaml` is the owner-maintained calendar. Each rule applies to the city, an area or a place, and has a kind:
+
+| Kind | Parameters |
+|------|-----------|
+| `WEEKLY` | `weekdays` (ISO, 1 = Monday) |
+| `DATE` | `dates` or yearly `month_day` |
+| `LUNAR_DATE` | `lunar_days`, optional `lunar_months` |
+| `SEASON` | `from_month_day`, `to_month_day` |
+| `TICKET_VALIDITY` | `valid_same_day` or `valid_hours` |
+
+Every kind accepts an optional `from`/`to` time window and `restricted_modes`. Load changes with:
+
+```bash
+uv run python -m app.cli closure-rules load
+```
+
+## Add a new source
+
+1. Add an importer in `app/ingestion/<source>.py` and register it in `ingestion/cli.py`
+2. Add a provider policy in `ingestion/policies.py`
+3. Record a `source_revisions` row for every import
+4. Add the step to `pipeline run`

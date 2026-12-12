@@ -1,0 +1,41 @@
+---
+title: "Data model"
+description: "The main table groups in Gonarra's PostgreSQL database"
+icon: "table"
+---
+
+Gonarra uses one PostgreSQL 16 database with **PostGIS** for locations and areas, **pgvector** for Guide embeddings and **pg_trgm** for accent-insensitive search.
+
+## Table groups
+
+| Group | Tables | Purpose |
+|-------|--------|---------|
+| Accounts | `accounts`, `account_deletions` | Internal account ID, Clerk subject, purge jobs |
+| Reference | `cities`, `areas`, `categories`, `fact_fields` | Đà Nẵng, travel areas, category taxonomy |
+| Staging | `import_runs`, `import_records`, `source_revisions` | Every provider import, with provenance |
+| Catalog | `places`, `place_localizations`, `place_facts`, `media_assets`, `catalog_publications` | Published places, localized text, cited facts, images |
+| Providers | `data_providers`, `provider_policies`, `external_place_identities`, `web_place_candidates` | Default-deny persistence and web candidates |
+| Knowledge | `knowledge_facts`, `knowledge_chunks`, `knowledge_chunk_sources` | Guide evidence. Facts never live in chunks. |
+| Planning | `trips`, `plan_previews`, `preview_revisions`, `idempotency_keys` | Drafts, revisions, replay safety |
+| Guide | `guide_sessions`, `guide_messages`, `guide_citations` | Sessions and cited answers |
+| Caches | `routes_cache`, `tavily_cache`, retrieval caches | Retention-swept, never user data |
+| AI | `ai_invocations` | Model, purpose, outcome and tokens. Never prompts. |
+
+## Revisions
+
+- **Trips** carry a `revision` that changes only on Save and on a title update. Writes send the expected revision; a mismatch is `409 revision_conflict`.
+- **Previews** append an immutable revision for every generation, edit and regeneration. The parent must equal the current head, otherwise nothing is appended.
+- Unsaved previews expire after 24 hours.
+
+## Migrations
+
+- Migrations live in `apps/api/migrations` and are managed by Alembic.
+- They are additive and never renumbered.
+- `docs/04-design/data/schema.sql` is a `pg_dump` of a freshly migrated database. It is generated, never edited by hand.
+
+```bash
+uv run alembic upgrade head
+uv run python -m app.cli db-check
+```
+
+The full field-level model is in `docs/04-design/data/data-model.md`.

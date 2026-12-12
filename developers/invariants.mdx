@@ -1,0 +1,40 @@
+---
+title: "Invariants"
+description: "Rules that are easy to break and must always hold"
+icon: "triangle-exclamation"
+---
+
+Check every change against these rules.
+
+<Steps>
+  <Step title="No AI-written catalog content">
+    Descriptions, facts, hours, prices and names come from cited human sources (DEC-031). AI writes only rationales and Guide answers, from supplied evidence.
+  </Step>
+  <Step title="Unknown stays unknown">
+    Never invent a value, a distance or a duration.
+  </Step>
+  <Step title="Routes is the only source of distance and duration">
+    Estimates exist only in development, test and demo builds, and are always labelled.
+  </Step>
+  <Step title="Published places only">
+    The planner pool holds published places, never areas. Unknown IDs are validation failures.
+  </Step>
+  <Step title="Ownership first">
+    Check ownership before retrieval, model or provider calls. Every provider call passes the quota ledger and the redactor.
+  </Step>
+  <Step title="Save is explicit">
+    Save is revisioned and idempotent. A failure never overwrites saved data.
+  </Step>
+  <Step title="Two equal languages">
+    Vietnamese and English are complete, equal locales. A missing translation is a defect, not a fallback.
+  </Step>
+  <Step title="IDs are permanent">
+    DEC, OQ, ASM, RSK, ADR, requirement and test IDs are never renumbered. Withdraw or supersede instead.
+  </Step>
+  <Step title="Contract follows code">
+    When code and contract differ, update the contract in the same change.
+  </Step>
+  <Step title="Claim only what you verified">
+    Never claim provider, device, cloud or bilingual-content behaviour was verified when only mocks or static checks ran.
+  </Step>
+</Steps>

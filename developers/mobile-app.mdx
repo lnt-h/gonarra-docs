@@ -1,0 +1,81 @@
+---
+title: "Mobile app"
+description: "Routes, the data layer and feature folders in apps/mobile"
+icon: "mobile"
+---
+
+The app uses Expo Router file routes under `src/app`, with screens composed from `src/features`. All data comes from the API; there is no offline or demo dataset.
+
+## Routes
+
+| Route | Screen | Notes |
+|-------|--------|-------|
+| `index.tsx` | Start and redirect | First run → onboarding; signed out → welcome |
+| `onboarding.tsx` | Onboarding | Seen flag in secure storage |
+| `(auth)/welcome`, `login`, `register`, `sso-callback` | Clerk auth | Clerk components with custom UI |
+| `(tabs)/home`, `explore`, `guide`, `trips` | Main tabs | |
+| `place/[placeId]` | Place card | Public read |
+| `plan/new` | Planner wizard | Dates, pace, interests, must-sees, free text |
+| `plan/[previewId]/index` → `proposal` | Progress → proposal | SSE progress, then timeline, map and Plan Health |
+| `plan/[previewId]/health` | Plan Health detail | |
+| `trip/[tripId]/today` | Today | Saved itinerary for the current date |
+| `trip/[tripId]/book` | Booking handoff | Modal with partner links |
+| `profile`, `settings`, `edit-profile`, `language`, `travel-preferences`, `delete-account` | Account | |
+
+Guests reach Home, Explore and place cards. Planning, Guide, Trips and account screens are guarded by `Stack.Protected` and `SignInGate`.
+
+## App start
+
+1. `src/app/_layout.tsx` loads fonts and requires `EXPO_PUBLIC_API_URL`, otherwise it shows a config-error screen.
+2. It wraps the app in `ClerkProvider`, `ApiAuthBridge`, `AccountProvider` and `SelectedCityProvider`.
+3. `AccountProvider` waits for Clerk, then calls `GET /v1/me` when signed in.
+
+## Data layer (`src/lib/api`)
+
+| File | Role |
+|------|------|
+| `config.ts` | Reads `EXPO_PUBLIC_API_URL` (required, no fallback) |
+| `client.ts` | Typed fetch wrapper: Clerk bearer, `X-Request-ID`, `Accept-Language`, `Idempotency-Key` |
+| `auth.ts`, `ApiAuthBridge.tsx` | Bridges the Clerk session token into the client |
+| `sse.ts` | SSE parser over `expo/fetch`, because `EventSource` cannot POST |
+| `streams.ts` | Typed planning and Guide streams |
+| `source*.ts` | Catalog, planning, trips and account calls |
+| `schema.d.ts` | Generated from `openapi.yaml` with `npm run gen:api` |
+| `errors.ts` | `ApiError` with the server error envelope |
+
+The client never computes times, distances or Plan Health; it renders what the server returns.
+
+## Features
+
+| Folder | Contents |
+|--------|----------|
+| `features/home` | Map, clustering, search, city switcher, Home sheet |
+| `features/explore` | Category browse, debounced search, place cards |
+| `features/place` | Place screen, gallery, facts, sources, description credit |
+| `features/planner/input` | Wizard, calendar range, must-see picker, draft store |
+| `features/planner/progress` | Stage progress screen |
+| `features/planner/timeline` | Timeline, day tabs, stops, legs, Save bar |
+| `features/planner/map` | Proposal map |
+| `features/planner/edit` | Edit operations, pending-edit store, regenerate day |
+| `features/planner/health` | Status pill and detail screen |
+| `features/save` | Save sheet and idempotent Save hook |
+| `features/today` | Today's stops |
+| `features/guide` | Chat, evidence bubbles, place picker |
+| `features/trips` | Saved trip list |
+| `features/handoff` | Partner sheets |
+| `features/account` | Account context, preferences, deletion |
+
+## Localization
+
+`src/i18n/locales/en` and `src/i18n/locales/vi` must stay complete key for key. A missing translation is a defect, not a fallback. Add every new string to both.
+
+## Commands
+
+```bash
+npm ci
+npm run gen:api            # regenerate schema.d.ts after a contract change
+npm run typecheck
+npm run check:dependencies
+npm start                  # Expo Go
+npm run ios                # native development build
+```
